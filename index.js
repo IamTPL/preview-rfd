@@ -225,7 +225,7 @@ const mockCandidateComparison = {
       Age: 32,
       Experience: '5 years',
       Salary: 650,
-      Childcare: 'Experienced',
+      Childcare: true,
     },
     {
       name: 'Siti Hartati',
@@ -233,7 +233,31 @@ const mockCandidateComparison = {
       Age: 28,
       Experience: '3 years',
       Salary: 600,
-      Childcare: 'Experienced',
+      Childcare: true,
+    },
+    {
+      name: 'Anisa Putri',
+      Nationality: 'Indonesia',
+      Age: 35,
+      Experience: '7 years',
+      Salary: 700,
+      Childcare: true,
+    },
+    {
+      name: 'Nguyen Thi Mai',
+      Nationality: 'Vietnamese',
+      Age: 30,
+      Experience: '4 years',
+      Salary: 620,
+      Childcare: true,
+    },
+    {
+      name: 'Lalisa Manoban',
+      Nationality: 'Thai',
+      Age: 26,
+      Experience: '2 years',
+      Salary: 580,
+      Childcare: false,
     },
   ],
 };
@@ -355,16 +379,84 @@ function login(role) {
       'https://placehold.co/40x40/E2E8F0/4A5568?text=S';
     document.getElementById('profileName').textContent = 'Henry Lee';
     document.getElementById('profileRole').textContent = 'Admin';
+
+    // Update sidebar for staff
+    updateSidebarMenu('staff');
     navigateTo('process');
   } else {
-    document.getElementById('sidebar').classList.add('hidden');
+    // Show sidebar for homeowner too
+    document.getElementById('sidebar').classList.remove('hidden');
     document.getElementById('searchBox').classList.add('hidden');
     document.getElementById('portalTitle').classList.remove('hidden');
     document.getElementById('profileImage').src =
       'https://placehold.co/40x40/E2E8F0/4A5568?text=C';
     document.getElementById('profileName').textContent = 'Lê Thị Bích';
     document.getElementById('profileRole').textContent = 'Client';
-    showCandidateSelectionPage();
+
+    // Update sidebar for homeowner
+    updateSidebarMenu('homeowner');
+    navigateTo('candidate_comparison');
+  }
+}
+
+function updateSidebarMenu(role) {
+  const sidebar = document.querySelector('.sidebar-nav');
+
+  if (role === 'staff') {
+    sidebar.innerHTML = `
+      <a href="#" class="nav-item active" data-page="process" onclick="navigateTo('process', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+        </svg>
+        <span>Process Management</span>
+      </a>
+      <a href="#" class="nav-item" data-page="clients" onclick="navigateTo('clients', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <span>Client Management</span>
+      </a>
+      <a href="#" class="nav-item" data-page="maids" onclick="navigateTo('maids', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+        <span>Maid Management</span>
+      </a>
+      <a href="#" class="nav-item" data-page="accounting" onclick="navigateTo('accounting', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Accounting</span>
+      </a>
+      <a href="#" class="nav-item" data-page="reports" onclick="navigateTo('reports', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Reporting</span>
+      </a>
+      <a href="#" class="nav-item" data-page="admin" onclick="navigateTo('admin', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Administration</span>
+      </a>
+    `;
+  } else {
+    sidebar.innerHTML = `
+      <a href="#" class="nav-item" data-page="profile" onclick="navigateTo('profile', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+        <span>My Profile</span>
+      </a>
+      <a href="#" class="nav-item active" data-page="candidate_comparison" onclick="navigateTo('candidate_comparison', event)">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Candidate Comparison</span>
+      </a>
+    `;
   }
 }
 
@@ -382,6 +474,69 @@ document.addEventListener('click', function (e) {
   const profileDropdown = document.querySelector('.profile-dropdown');
   if (profileDropdown && !profileDropdown.contains(e.target)) {
     document.getElementById('profileMenu').classList.add('hidden');
+  }
+});
+
+// Sidebar toggle functionality for both desktop and mobile
+function toggleMobileSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+  const isMobile = window.innerWidth < 768;
+
+  if (isMobile) {
+    // Mobile behavior: slide in/out with overlay
+    if (!overlay) {
+      // Create overlay if it doesn't exist
+      const overlayEl = document.createElement('div');
+      overlayEl.className = 'sidebar-overlay';
+      overlayEl.onclick = closeMobileSidebar;
+      document.body.appendChild(overlayEl);
+    }
+
+    sidebar.classList.toggle('mobile-open');
+    document.querySelector('.sidebar-overlay').classList.toggle('active');
+
+    // Prevent body scroll when sidebar is open on mobile
+    if (sidebar.classList.contains('mobile-open')) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  } else {
+    // Desktop behavior: collapse/expand sidebar
+    sidebar.classList.toggle('collapsed');
+  }
+}
+
+function closeMobileSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.sidebar-overlay');
+
+  if (sidebar) {
+    sidebar.classList.remove('mobile-open');
+  }
+  if (overlay) {
+    overlay.classList.remove('active');
+  }
+  document.body.style.overflow = '';
+}
+
+// Close mobile sidebar when navigation item is clicked
+document.addEventListener('click', function (e) {
+  if (
+    e.target.classList.contains('nav-item') ||
+    e.target.closest('.nav-item')
+  ) {
+    if (window.innerWidth < 768) {
+      closeMobileSidebar();
+    }
+  }
+});
+
+// Handle window resize - close mobile sidebar if resizing to desktop
+window.addEventListener('resize', function () {
+  if (window.innerWidth >= 768) {
+    closeMobileSidebar();
   }
 });
 
@@ -424,7 +579,99 @@ function navigateTo(page, event) {
     case 'admin':
       showAdministrationPage();
       break;
+    case 'profile':
+      showProfilePage();
+      break;
+    case 'candidate_comparison':
+      showCandidateSelectionPage();
+      break;
+    default:
+      if (currentUserRole === 'staff') {
+        showProcessManagementPage();
+      } else {
+        showCandidateSelectionPage();
+      }
   }
+}
+
+// Profile page for homeowner
+function showProfilePage() {
+  const content = document.getElementById('pageContent');
+  content.innerHTML = `
+    <h1 class="page-title">My Profile & Requirements</h1>
+    <p class="page-subtitle">Please fill out the details below so we can find the most suitable helper for your family.</p>
+    
+    <div class="card">
+      <h2 class="text-xl font-bold mb-6 pb-4" style="border-bottom: 1px solid #e5e7eb;">Family Information</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <label class="block text-gray-700 text-sm font-bold mb-2">Residence Type</label>
+          <select class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option>HDB Flat</option>
+            <option>Condominium</option>
+            <option>Landed Property</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-gray-700 text-sm font-bold mb-2">Household Size</label>
+          <input type="number" value="4" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-gray-700 text-sm font-bold mb-2">Family Composition</label>
+          <div class="flex items-center space-x-6 mb-2">
+            <label class="flex items-center">
+              <input type="checkbox" class="form-checkbox h-5 w-5 text-blue-600" />
+              <span class="ml-2">Elderly</span>
+            </label>
+            <label class="flex items-center">
+              <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600" />
+              <span class="ml-2">Children</span>
+            </label>
+          </div>
+          <input type="text" placeholder="e.g., Two children, ages 2 and 5" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+    </div>
+    
+    <div class="card mt-6">
+      <h2 class="text-xl font-bold mb-6 pb-4" style="border-bottom: 1px solid #e5e7eb;">Helper Requirements</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <label class="block text-gray-700 text-sm font-bold mb-2">Preferred Nationality</label>
+          <select class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option>Philippines</option>
+            <option>Indonesia</option>
+            <option>Myanmar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-gray-700 text-sm font-bold mb-2">Expected Salary (SGD)</label>
+          <input type="number" value="600" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-gray-700 text-sm font-bold mb-2">Primary Responsibilities</label>
+          <input type="text" placeholder="e.g., Childcare, housekeeping, cooking" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-gray-700 text-sm font-bold mb-2">Detailed Job Description</label>
+          <div style="position: relative;">
+            <textarea id="jobDescription" placeholder="Click 'Auto-generate' or type your own description here..." rows="5" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            <button type="button" onclick="autoGenerateDescription()" class="btn-purple" style="position: absolute; top: 0.75rem; right: 0.75rem;">✨ Auto-generate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="flex justify-end mt-6">
+      <button onclick="navigateTo('candidate_comparison')" class="btn-blue">Save & Continue</button>
+    </div>
+  `;
+}
+
+function autoGenerateDescription() {
+  const textarea = document.getElementById('jobDescription');
+  textarea.value =
+    'We are a dynamic family in Singapore looking for a trustworthy helper to join our household. The main responsibilities include caring for our two young children (ages 2 and 5), ensuring their safety and well-being, and general housekeeping to maintain a clean and tidy living space. We prefer a candidate from the Philippines, with a proposed salary of around 600 SGD/month. If you are a responsible, child-loving individual, we would love to hear from you.';
 }
 
 // PAGE RENDERERS
@@ -1262,10 +1509,10 @@ function showCandidateSelectionPage() {
   const content = document.getElementById('pageContent');
   content.innerHTML = `
         <h1 class="page-title">Candidate Comparison</h1>
-        <p class="text-gray mb-6">Please compare the matched candidates against your requirements in detail.</p>
+        <p class="text-gray mb-6">Our system has found the best matches for you. Please compare and select your preferred candidates for an interview.</p>
         
-        <div class="table-container">
-            <table>
+        <div class="comparison-container">
+            <table class="comparison-table">
                 <thead>
                     <tr>
                         <th>Criteria</th>
@@ -1278,7 +1525,7 @@ function showCandidateSelectionPage() {
                       .map(
                         (key) => `
                         <tr>
-                            <td class="font-bold">${key}</td>
+                            <td>${key}</td>
                             <td>${requirements[key]}</td>
                             ${candidates
                               .map((c) => {
@@ -1286,20 +1533,30 @@ function showCandidateSelectionPage() {
                                 const val = c[key];
                                 let cellClass = '';
 
-                                if (
-                                  typeof req === 'string' &&
-                                  req.startsWith('~')
-                                ) {
+                                // Check for salary match
+                                if (key === 'Salary') {
+                                  const reqSalary = parseInt(
+                                    String(req).replace('~ ', '')
+                                  );
                                   cellClass =
-                                    parseInt(val) <=
-                                    parseInt(req.replace('~ ', '')) + 50
+                                    parseInt(val) <= reqSalary + 50
                                       ? 'comparison-cell-match'
                                       : 'comparison-cell-nomatch';
-                                } else if (req === val) {
+                                }
+                                // Check for exact match
+                                else if (
+                                  req === val ||
+                                  String(req) === String(val)
+                                ) {
                                   cellClass = 'comparison-cell-match';
                                 }
+                                // Display Childcare as text
+                                const displayVal =
+                                  key === 'Childcare' && val
+                                    ? 'Experienced'
+                                    : val;
 
-                                return `<td class="${cellClass}">${val}</td>`;
+                                return `<td class="${cellClass}">${displayVal}</td>`;
                               })
                               .join('')}
                         </tr>
@@ -1307,13 +1564,13 @@ function showCandidateSelectionPage() {
                       )
                       .join('')}
                     <tr>
-                        <td class="font-bold">Action</td>
+                        <td>Action</td>
                         <td></td>
                         ${candidates
                           .map(
                             (c) => `
                             <td>
-                                <button class="btn-blue w-full" onclick="selectCandidate('${
+                                <button class="btn-blue" onclick="selectCandidate('${
                                   c.name
                                 }')">
                                     Select ${c.name.split(' ')[0]}

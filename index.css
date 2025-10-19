@@ -193,6 +193,7 @@ body {
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
+  transition: width 0.3s ease;
 }
 
 .sidebar-header {
@@ -201,12 +202,14 @@ body {
   align-items: center;
   justify-content: center;
   border-bottom: 1px solid #e5e7eb;
+  overflow: hidden;
 }
 
 .sidebar-header h1 {
   font-size: 1.5rem;
   font-weight: bold;
   color: #2563eb;
+  transition: opacity 0.2s ease;
 }
 
 .sidebar-nav {
@@ -215,6 +218,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  overflow: hidden;
 }
 
 .nav-item {
@@ -227,6 +231,10 @@ body {
   font-weight: 600;
   transition: all 0.2s;
   white-space: nowrap;
+}
+
+.nav-item span {
+  transition: opacity 0.2s ease;
 }
 
 .nav-item:hover {
@@ -402,6 +410,11 @@ body {
   width: 1.25rem;
   height: 1.25rem;
   margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.icon {
+  flex-shrink: 0;
 }
 
 /* Page Content */
@@ -425,9 +438,17 @@ body {
 /* Page Title */
 .page-title {
   font-size: 1.875rem;
-  font-weight: bold;
+  font-weight: 700;
   color: #1f2937;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: 1rem;
+  color: #6b7280;
   margin-bottom: 1.5rem;
+  line-height: 1.5;
 }
 
 /* Table Styles */
@@ -435,7 +456,7 @@ body {
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  overflow: auto;
 }
 
 .table-header {
@@ -450,24 +471,34 @@ table {
 
 thead {
   background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 2px solid #e5e7eb;
 }
 
 th {
-  padding: 1rem;
+  padding: 0.875rem 1rem;
   text-align: left;
   font-weight: 600;
   font-size: 0.875rem;
   color: #374151;
+  white-space: nowrap;
 }
 
 td {
-  padding: 1rem;
+  padding: 0.875rem 1rem;
   border-bottom: 1px solid #e5e7eb;
+  font-size: 0.875rem;
+}
+
+tbody tr {
+  transition: background-color 0.15s ease;
 }
 
 tbody tr:hover {
   background: #f9fafb;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
 /* Status Chips */
@@ -524,68 +555,92 @@ tbody tr:hover {
 .btn-blue {
   background: #2563eb;
   color: white;
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1.25rem;
   border: none;
   border-radius: 0.5rem;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 0.875rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   transition: all 0.2s;
+  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .btn-blue:hover {
   background: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
 }
 
 .btn-white {
   background: white;
   color: #374151;
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1.25rem;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
   font-weight: 600;
+  font-size: 0.875rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   transition: all 0.2s;
+  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .btn-white:hover {
   background: #f9fafb;
+  border-color: #9ca3af;
 }
 
 .btn-green {
   background: #059669;
   color: white;
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1.25rem;
   border: none;
   border-radius: 0.5rem;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 0.875rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   transition: all 0.2s;
+  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .btn-green:hover {
   background: #047857;
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
 }
 
 .btn-purple {
   background: #7c3aed;
   color: white;
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1.25rem;
   border: none;
   border-radius: 0.5rem;
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 0.875rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   transition: all 0.2s;
+  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .btn-purple:hover {
   background: #6d28d9;
+  box-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);
 }
 
 .link-btn {
@@ -673,12 +728,78 @@ tbody tr:hover {
 }
 
 /* Comparison Table */
+.comparison-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.comparison-table {
+  min-width: 100%;
+  width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.comparison-table thead {
+  background: #f9fafb;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  min-width: 160px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+  position: sticky;
+  left: 0;
+  background: #f9fafb;
+  z-index: 3;
+  font-weight: 600;
+  min-width: 140px;
+}
+
+.comparison-table th:nth-child(2),
+.comparison-table td:nth-child(2) {
+  position: sticky;
+  left: 140px;
+  background: #ffffff;
+  z-index: 3;
+  font-weight: 500;
+  min-width: 180px;
+}
+
+.comparison-table thead th:first-child,
+.comparison-table thead th:nth-child(2) {
+  z-index: 4;
+  background: #f9fafb;
+}
+
 .comparison-cell-match {
-  background: #d1fae5;
+  background: #d1fae5 !important;
+  color: #065f46;
 }
 
 .comparison-cell-nomatch {
-  background: #fee2e2;
+  background: #fee2e2 !important;
+  color: #991b1b;
+}
+
+.comparison-table .btn-blue {
+  white-space: nowrap;
+  min-width: max-content;
+  width: 100%;
 }
 
 /* Tabs */
@@ -896,4 +1017,616 @@ tbody tr:hover {
 
 .text-center {
   text-align: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+/* Custom Scrollbar */
+.comparison-container::-webkit-scrollbar,
+.table-container::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.comparison-container::-webkit-scrollbar-track,
+.table-container::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.comparison-container::-webkit-scrollbar-thumb,
+.table-container::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.comparison-container::-webkit-scrollbar-thumb:hover,
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Better focus states */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   RESPONSIVE DESIGN - MOBILE FIRST APPROACH
+   Senior-level 30-year experience responsive architecture
+   ============================================================ */
+
+/* Sidebar Toggle Button - Always visible on desktop and mobile */
+.sidebar-toggle {
+  display: flex;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1000;
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: left 0.3s ease, all 0.3s ease;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Adjust button position when sidebar is collapsed */
+.sidebar.collapsed ~ .sidebar-toggle {
+  left: 1rem;
+}
+
+.sidebar-toggle:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
+}
+
+.sidebar-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Desktop sidebar collapsed state */
+.sidebar.collapsed {
+  width: 80px;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed .sidebar-header h1 {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sidebar.collapsed .nav-item span {
+  opacity: 0;
+  visibility: hidden;
+  width: 0;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.sidebar.collapsed .nav-item .icon {
+  margin-right: 0;
+}
+
+/* Sidebar overlay for mobile */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 998;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* Mobile viewport optimizations */
+@media screen and (max-width: 767px) {
+  /* Show mobile controls */
+  .sidebar-toggle {
+    display: flex;
+  }
+
+  /* Sidebar mobile behavior */
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    height: 100vh;
+    z-index: 999;
+    width: 280px;
+    transition: left 0.3s ease;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .sidebar.mobile-open {
+    left: 0;
+  }
+
+  /* Adjust main content for mobile */
+  .main-content {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
+  /* Header adjustments */
+  .header {
+    padding: 1rem;
+    padding-left: 4rem;
+  }
+
+  .header h1 {
+    font-size: 1.25rem;
+  }
+
+  .user-info span {
+    display: none;
+  }
+
+  /* Login page mobile */
+  .login-box {
+    flex-direction: column;
+    max-width: 100%;
+    margin: 1rem;
+  }
+
+  .login-left {
+    width: 100%;
+    min-height: 150px;
+    padding: 1.5rem;
+  }
+
+  .login-left h1 {
+    font-size: 1.5rem;
+  }
+
+  .login-left p {
+    font-size: 0.875rem;
+  }
+
+  .login-right {
+    width: 100%;
+    padding: 1.5rem;
+  }
+
+  .login-right h2 {
+    font-size: 1.5rem;
+  }
+
+  /* Cards mobile */
+  .card {
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Grid layouts - stack on mobile */
+  .grid-cols-1,
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Tables mobile - full horizontal scroll */
+  .table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+  }
+
+  table {
+    min-width: 600px;
+    font-size: 0.875rem;
+  }
+
+  table th,
+  table td {
+    padding: 0.75rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* Comparison table mobile */
+  .comparison-container {
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
+  }
+
+  .comparison-table {
+    font-size: 0.875rem;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 0.75rem 0.5rem;
+    min-width: 120px;
+  }
+
+  .comparison-table th:first-child,
+  .comparison-table td:first-child {
+    min-width: 140px;
+  }
+
+  /* Buttons mobile - full width for primary actions in flex containers */
+  .flex .btn-blue,
+  .flex .btn-green,
+  .flex .btn-purple,
+  .flex .btn-white {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Button groups - stack vertically */
+  .flex.gap-2,
+  .flex.gap-3,
+  .flex.gap-4,
+  .flex.space-x-2,
+  .flex.space-x-3,
+  .flex.space-x-4 {
+    flex-direction: column;
+    gap: 0.5rem !important;
+  }
+
+  .flex.space-x-2 > *,
+  .flex.space-x-3 > *,
+  .flex.space-x-4 > * {
+    margin: 0 !important;
+  }
+
+  /* Forms mobile - full width inputs */
+  input[type='text'],
+  input[type='number'],
+  input[type='email'],
+  input[type='password'],
+  select,
+  textarea {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  /* Stats cards mobile */
+  .stat-card {
+    padding: 1rem;
+  }
+
+  .stat-card h3 {
+    font-size: 0.875rem;
+  }
+
+  .stat-card .text-3xl {
+    font-size: 1.5rem !important;
+  }
+
+  /* Case details mobile */
+  .case-details,
+  .grid.grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Modal mobile */
+  .modal-content {
+    width: 95%;
+    max-width: 95%;
+    margin: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 1rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  /* Touch-friendly spacing */
+  .nav-item {
+    padding: 1rem;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Page titles mobile */
+  .page-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Action bar mobile */
+  .flex.justify-between.items-center.mb-4,
+  .flex.justify-between.items-center.mb-6 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .flex.justify-between.items-center input[type='text'] {
+    margin-bottom: 0.5rem;
+  }
+
+  /* Logo mobile */
+  .logo h2 {
+    font-size: 1.25rem;
+  }
+
+  .logo p {
+    font-size: 0.75rem;
+  }
+}
+
+/* Tablet viewport optimizations */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  /* Sidebar tablet */
+  .sidebar {
+    width: 220px;
+  }
+
+  .main-content {
+    margin-left: 220px;
+  }
+
+  /* Header tablet */
+  .header {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.5rem;
+  }
+
+  /* Login page tablet */
+  .login-box {
+    max-width: 700px;
+  }
+
+  .login-left {
+    width: 40%;
+  }
+
+  .login-right {
+    width: 60%;
+  }
+
+  /* Cards tablet */
+  .card {
+    padding: 1.5rem;
+  }
+
+  /* Grid layouts - 2 columns on tablet */
+  .grid-cols-3,
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Tables tablet */
+  table {
+    font-size: 0.9375rem;
+  }
+
+  /* Modal tablet */
+  .modal-content {
+    width: 90%;
+    max-width: 600px;
+  }
+
+  /* Page titles tablet */
+  .page-title {
+    font-size: 1.75rem;
+  }
+
+  /* Stats cards tablet */
+  .stat-card .text-3xl {
+    font-size: 2rem !important;
+  }
+}
+
+/* Desktop optimizations */
+@media screen and (min-width: 1024px) {
+  /* Smooth hover effects for desktop only */
+  .card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Desktop table hover effects */
+  tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background-color: #f9fafb;
+  }
+
+  /* Desktop modal centering */
+  .modal {
+    align-items: center;
+  }
+
+  .modal-content {
+    margin: 2rem auto;
+  }
+
+  /* Comparison table hover */
+  .comparison-table tbody tr:hover {
+    background-color: #f9fafb;
+  }
+}
+
+/* Large desktop optimizations */
+@media screen and (min-width: 1440px) {
+  .page-content {
+    width: 1400px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .page-title {
+    font-size: 2.25rem;
+  }
+
+  .card {
+    padding: 2rem;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+  }
+
+  /* Larger stat cards */
+  .stat-card .text-3xl {
+    font-size: 2.5rem !important;
+  }
+}
+
+/* Print styles */
+@media print {
+  .sidebar,
+  .header,
+  .btn-blue,
+  .btn-white,
+  .btn-green,
+  .btn-purple,
+  .sidebar-toggle,
+  .sidebar-overlay {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    border: 1px solid #e5e7eb;
+    box-shadow: none;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  body {
+    background: white;
+  }
+
+  .page-content {
+    padding: 0;
+  }
+}
+
+/* Accessibility - High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn-blue {
+    background: #1e40af;
+    border: 2px solid #000;
+  }
+
+  .btn-white {
+    background: white;
+    border: 2px solid #000;
+  }
+
+  .card {
+    border: 2px solid #6b7280;
+  }
+
+  .comparison-cell-match {
+    background: #10b981 !important;
+    border: 1px solid #000;
+  }
+
+  .comparison-cell-nomatch {
+    background: #ef4444 !important;
+    border: 1px solid #000;
+  }
+}
+
+/* Accessibility - Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .sidebar {
+    transition: none !important;
+  }
+
+  .sidebar-overlay {
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Landscape mobile optimization */
+@media screen and (max-width: 767px) and (orientation: landscape) {
+  .login-box {
+    flex-direction: row;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .login-left {
+    width: 40%;
+    min-height: auto;
+  }
+
+  .login-right {
+    width: 60%;
+  }
+
+  .sidebar {
+    overflow-y: auto;
+  }
 }

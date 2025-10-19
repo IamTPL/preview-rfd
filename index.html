@@ -2,7 +2,15 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
+    />
+    <meta
+      name="description"
+      content="1-Alliance Maids - Professional maid services management system for Singapore homeowners and staff"
+    />
+    <meta name="theme-color" content="#2563eb" />
     <title>1-Alliance Maids - Management System</title>
     <link rel="stylesheet" href="index.css" />
   </head>
@@ -71,6 +79,28 @@
 
     <!-- Main Application -->
     <div id="mainApp" class="hidden">
+      <!-- Mobile Sidebar Toggle -->
+      <button
+        class="sidebar-toggle"
+        onclick="toggleMobileSidebar()"
+        aria-label="Toggle sidebar"
+      >
+        <svg
+          width="24"
+          height="24"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+      </button>
+
       <!-- Sidebar (Staff only) -->
       <aside id="sidebar" class="sidebar hidden">
         <div class="sidebar-header">
