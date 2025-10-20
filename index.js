@@ -343,6 +343,7 @@ let selectedCaseId = null;
 let selectedClientId = null;
 let selectedMaidId = null;
 let draftEmail = '';
+let currentCandidateIndex = 0; // For mobile pagination (0 = first candidate)
 
 // UTILITY FUNCTIONS
 function getStatusClass(status) {
@@ -601,69 +602,79 @@ function showProfilePage() {
     <h1 class="page-title">My Profile & Requirements</h1>
     <p class="page-subtitle">Please fill out the details below so we can find the most suitable helper for your family.</p>
     
-    <div class="card">
-      <h2 class="text-xl font-bold mb-6 pb-4" style="border-bottom: 1px solid #e5e7eb;">Family Information</h2>
-      <div class="grid grid-cols-2 gap-6">
-        <div>
-          <label class="block text-gray-700 text-sm font-bold mb-2">Residence Type</label>
-          <select class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <div class="card profile-card">
+      <h2 class="card-section-title">Family Information</h2>
+      <div class="profile-form-grid">
+        <div class="form-field">
+          <label class="form-label">Residence Type</label>
+          <select class="form-select">
             <option>HDB Flat</option>
             <option>Condominium</option>
             <option>Landed Property</option>
           </select>
         </div>
-        <div>
-          <label class="block text-gray-700 text-sm font-bold mb-2">Household Size</label>
-          <input type="number" value="4" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="form-field">
+          <label class="form-label">Household Size</label>
+          <input type="number" value="4" class="form-input" />
         </div>
-        <div class="col-span-2">
-          <label class="block text-gray-700 text-sm font-bold mb-2">Family Composition</label>
-          <div class="flex items-center space-x-6 mb-2">
-            <label class="flex items-center">
-              <input type="checkbox" class="form-checkbox h-5 w-5 text-blue-600" />
-              <span class="ml-2">Elderly</span>
+        <div class="form-field form-field-full">
+          <label class="form-label">Family Composition</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" class="form-checkbox" />
+              <span class="checkbox-text">Elderly</span>
             </label>
-            <label class="flex items-center">
-              <input type="checkbox" checked class="form-checkbox h-5 w-5 text-blue-600" />
-              <span class="ml-2">Children</span>
+            <label class="checkbox-label">
+              <input type="checkbox" checked class="form-checkbox" />
+              <span class="checkbox-text">Children</span>
             </label>
           </div>
-          <input type="text" placeholder="e.g., Two children, ages 2 and 5" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" placeholder="e.g., Two children, ages 2 and 5" class="form-input mt-3" />
         </div>
       </div>
     </div>
     
-    <div class="card mt-6">
-      <h2 class="text-xl font-bold mb-6 pb-4" style="border-bottom: 1px solid #e5e7eb;">Helper Requirements</h2>
-      <div class="grid grid-cols-2 gap-6">
-        <div>
-          <label class="block text-gray-700 text-sm font-bold mb-2">Preferred Nationality</label>
-          <select class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <div class="card profile-card">
+      <h2 class="card-section-title">Helper Requirements</h2>
+      <div class="profile-form-grid">
+        <div class="form-field">
+          <label class="form-label">Preferred Nationality</label>
+          <select class="form-select">
             <option>Philippines</option>
             <option>Indonesia</option>
             <option>Myanmar</option>
           </select>
         </div>
-        <div>
-          <label class="block text-gray-700 text-sm font-bold mb-2">Expected Salary (SGD)</label>
-          <input type="number" value="600" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="form-field">
+          <label class="form-label">Expected Salary (SGD)</label>
+          <input type="number" value="600" class="form-input" />
         </div>
-        <div class="col-span-2">
-          <label class="block text-gray-700 text-sm font-bold mb-2">Primary Responsibilities</label>
-          <input type="text" placeholder="e.g., Childcare, housekeeping, cooking" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div class="form-field form-field-full">
+          <label class="form-label">Primary Responsibilities</label>
+          <input type="text" placeholder="e.g., Childcare, housekeeping, cooking" class="form-input" />
         </div>
-        <div class="col-span-2">
-          <label class="block text-gray-700 text-sm font-bold mb-2">Detailed Job Description</label>
-          <div style="position: relative;">
-            <textarea id="jobDescription" placeholder="Click 'Auto-generate' or type your own description here..." rows="5" class="w-full py-3 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-            <button type="button" onclick="autoGenerateDescription()" class="btn-purple" style="position: absolute; top: 0.75rem; right: 0.75rem;">✨ Auto-generate</button>
+        <div class="form-field form-field-full">
+          <label class="form-label">Detailed Job Description</label>
+          <div class="textarea-wrapper">
+            <textarea id="jobDescription" placeholder="Click 'Auto-generate' or type your own description here..." rows="5" class="form-textarea"></textarea>
+            <button type="button" onclick="autoGenerateDescription()" class="btn-auto-generate">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <span>Auto-generate</span>
+            </button>
           </div>
         </div>
       </div>
     </div>
     
-    <div class="flex justify-end mt-6">
-      <button onclick="navigateTo('candidate_comparison')" class="btn-blue">Save & Continue</button>
+    <div class="profile-actions">
+      <button onclick="navigateTo('candidate_comparison')" class="btn-blue btn-large">
+        Save & Continue
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
     </div>
   `;
 }
@@ -679,7 +690,9 @@ function showProcessManagementPage() {
   const content = document.getElementById('pageContent');
   content.innerHTML = `
         <h1 class="page-title">Process Management</h1>
-        <div class="table-container">
+        
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <table>
                 <thead>
                     <tr>
@@ -712,6 +725,63 @@ function showProcessManagementPage() {
                       .join('')}
                 </tbody>
             </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view">
+            ${mockCases
+              .map(
+                (c) => `
+                <div class="process-card" onclick="viewCaseDetail(${c.id})">
+                    <div class="process-card-header">
+                        <div class="process-card-client">
+                            <svg class="process-card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <div>
+                                <div class="process-card-title">${
+                                  c.client
+                                }</div>
+                                <div class="process-card-subtitle">${
+                                  c.candidate || 'No candidate yet'
+                                }</div>
+                            </div>
+                        </div>
+                        <span class="status-chip ${getStatusClass(c.status)}">${
+                  c.status
+                }</span>
+                    </div>
+                    <div class="process-card-body">
+                        <div class="process-card-info">
+                            <div class="process-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                PIC
+                            </div>
+                            <div class="process-card-value">${c.pic}</div>
+                        </div>
+                        <div class="process-card-info">
+                            <div class="process-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                Inquiry Date
+                            </div>
+                            <div class="process-card-value">${
+                              c.inquiryDate
+                            }</div>
+                        </div>
+                    </div>
+                    <div class="process-card-footer">
+                        <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
         </div>
     `;
 }
@@ -858,15 +928,16 @@ Best regards,
 function showClientManagementPage() {
   const content = document.getElementById('pageContent');
   content.innerHTML = `
-        <div class="flex justify-between items-center mb-6">
+        <div class="page-header-actions">
             <h1 class="page-title">Client Management</h1>
-            <button class="btn-blue">
+            <button class="btn-blue btn-add-mobile">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                Add New Client
+                <span class="btn-text">Add New Client</span>
             </button>
         </div>
         
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="table-header">
                 <div class="flex justify-between items-center">
                     <div class="search-box" style="width: 33.333%;">
@@ -914,6 +985,83 @@ function showClientManagementPage() {
                       .join('')}
                 </tbody>
             </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view">
+            ${mockClients
+              .map(
+                (c) => `
+                <div class="client-card" onclick="viewClientDetail(${c.id})">
+                    <div class="client-card-header">
+                        <div class="client-card-main">
+                            <div class="client-avatar">
+                                ${c.name
+                                  .split(' ')
+                                  .map((n) => n[0])
+                                  .slice(0, 2)
+                                  .join('')}
+                            </div>
+                            <div class="client-card-info">
+                                <div class="client-card-name">${c.name}</div>
+                                <div class="client-card-contact">
+                                    <svg class="contact-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                    </svg>
+                                    ${c.phone}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="client-card-badge">
+                            <div class="badge-number">${c.activeCases}</div>
+                            <div class="badge-label">Active</div>
+                        </div>
+                    </div>
+                    <div class="client-card-body">
+                        <div class="client-card-row">
+                            <div class="client-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                                Email
+                            </div>
+                            <div class="client-card-value">${c.email}</div>
+                        </div>
+                        <div class="client-card-row">
+                            <div class="client-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                PIC
+                            </div>
+                            <div class="client-card-value">${c.pic}</div>
+                        </div>
+                    </div>
+                    <div class="client-card-footer">
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" onclick="event.stopPropagation(); alert('Call ${
+                              c.name
+                            }');">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                </svg>
+                            </button>
+                            <button class="quick-action-btn" onclick="event.stopPropagation(); alert('Email ${
+                              c.name
+                            }');">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
         </div>
     `;
 }
@@ -996,15 +1144,16 @@ function viewClientDetail(clientId) {
 function showMaidManagementPage() {
   const content = document.getElementById('pageContent');
   content.innerHTML = `
-        <div class="flex justify-between items-center mb-6">
+        <div class="page-header-actions">
             <h1 class="page-title">Maid Management</h1>
-            <button class="btn-blue">
+            <button class="btn-blue btn-add-mobile">
                 <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                Add New Maid
+                <span class="btn-text">Add New Maid</span>
             </button>
         </div>
         
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="table-header">
                 <div class="flex justify-between items-center">
                     <div class="search-box" style="width: 33.333%;">
@@ -1055,6 +1204,79 @@ function showMaidManagementPage() {
                       .join('')}
                 </tbody>
             </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view">
+            ${mockMaids
+              .map(
+                (m) => `
+                <div class="maid-card" onclick="viewMaidDetail(${m.id})">
+                    <div class="maid-card-header">
+                        <div class="maid-card-main">
+                            <div class="maid-profile-photo">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                            </div>
+                            <div class="maid-card-info">
+                                <div class="maid-card-name">${m.name}</div>
+                                <div class="maid-card-meta">
+                                    <span class="maid-flag">🌏</span>
+                                    <span>${m.nationality}</span>
+                                    <span class="maid-separator">•</span>
+                                    <span>${m.age} years</span>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="status-chip ${getStatusClass(m.status)}">${
+                  m.status
+                }</span>
+                    </div>
+                    <div class="maid-card-body">
+                        <div class="maid-card-row">
+                            <div class="maid-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                                Experience
+                            </div>
+                            <div class="maid-card-value">${
+                              mockMaidDetails[m.id]?.experience || 'N/A'
+                            }</div>
+                        </div>
+                        <div class="maid-card-row">
+                            <div class="maid-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                PIC
+                            </div>
+                            <div class="maid-card-value">${m.pic}</div>
+                        </div>
+                    </div>
+                    <div class="maid-card-footer">
+                        <div class="maid-skills">
+                            ${(
+                              mockMaidDetails[m.id]?.skills ||
+                              'General housekeeping'
+                            )
+                              .split(',')
+                              .slice(0, 2)
+                              .map(
+                                (skill) =>
+                                  `<span class="skill-tag">${skill.trim()}</span>`
+                              )
+                              .join('')}
+                        </div>
+                        <svg class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
         </div>
     `;
 }
@@ -1175,7 +1397,8 @@ function showAccountingTab(tab) {
 
 function renderInvoicesTab() {
   return `
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="table-header">
                 <div class="flex justify-between items-center">
                     <div class="search-box" style="width: 33.333%;">
@@ -1211,9 +1434,7 @@ function renderInvoicesTab() {
                       .map(
                         (inv) => `
                         <tr>
-                            <td class="font-bold" style="color: #2563eb;">${
-                              inv.id
-                            }</td>
+                            <td class="font-bold">${inv.id}</td>
                             <td>${inv.client}</td>
                             <td>${formatCurrency(inv.amount)}</td>
                             <td><span class="status-chip ${getStatusClass(
@@ -1223,7 +1444,7 @@ function renderInvoicesTab() {
                             <td>${inv.dueDate}</td>
                             <td>
                                 <button class="link-btn">View</button>
-                                <button class="link-btn" style="margin-left: 0.5rem; color: #6b7280;">Edit</button>
+                                <button class="link-btn" style="margin-left: 0.5rem; color: #6b7280;">Download</button>
                             </td>
                         </tr>
                     `
@@ -1232,12 +1453,108 @@ function renderInvoicesTab() {
                 </tbody>
             </table>
         </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view">
+            ${mockInvoices
+              .map(
+                (inv) => `
+                <div class="invoice-card">
+                    <div class="invoice-card-header">
+                        <div class="invoice-card-main">
+                            <div class="invoice-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="invoice-card-info">
+                                <div class="invoice-card-number">${inv.id}</div>
+                                <div class="invoice-card-client">${
+                                  inv.client
+                                }</div>
+                            </div>
+                        </div>
+                        <span class="status-chip ${getStatusClass(
+                          inv.status
+                        )}">${inv.status}</span>
+                    </div>
+                    <div class="invoice-card-body">
+                        <div class="invoice-amount">
+                            <div class="invoice-amount-label">Amount</div>
+                            <div class="invoice-amount-value">${formatCurrency(
+                              inv.amount
+                            )}</div>
+                        </div>
+                        <div class="invoice-dates">
+                            <div class="invoice-date-item">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <div>
+                                    <div class="invoice-date-label">Issued</div>
+                                    <div class="invoice-date-value">${
+                                      inv.issueDate
+                                    }</div>
+                                </div>
+                            </div>
+                            <div class="invoice-date-item">
+                                <svg class="info-icon ${
+                                  inv.status === 'Overdue' ? 'text-red' : ''
+                                }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <div>
+                                    <div class="invoice-date-label">Due</div>
+                                    <div class="invoice-date-value ${
+                                      inv.status === 'Overdue' ? 'text-red' : ''
+                                    }">${inv.dueDate}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="invoice-card-footer">
+                        <button class="invoice-action-btn" onclick="alert('View Invoice ${
+                          inv.id
+                        }')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            View
+                        </button>
+                        <button class="invoice-action-btn" onclick="alert('Download Invoice ${
+                          inv.id
+                        }')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Download
+                        </button>
+                        ${
+                          inv.status === 'Pending' || inv.status === 'Overdue'
+                            ? `
+                        <button class="invoice-action-btn invoice-pay-btn" onclick="alert('Process payment for ${inv.id}')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                            </svg>
+                            Pay Now
+                        </button>
+                        `
+                            : ''
+                        }
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
+        </div>
     `;
 }
 
 function renderServicesTab() {
   return `
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="p-4 flex justify-end">
                 <button class="btn-blue">
                     <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
@@ -1272,6 +1589,55 @@ function renderServicesTab() {
                       .join('')}
                 </tbody>
             </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view" style="display: none;">
+            <div class="page-header-actions">
+                <button class="btn-blue btn-add-mobile">
+                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Add New Service
+                </button>
+            </div>
+
+            ${mockServices
+              .map(
+                (svc) => `
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-main">
+                            <div class="service-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                            <div class="service-card-info">
+                                <div class="service-card-name">${svc.name}</div>
+                                <div class="service-card-price">$${svc.price.toFixed(
+                                  2
+                                )} SGD</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-card-body">
+                        <div class="service-card-description">${
+                          svc.description
+                        }</div>
+                    </div>
+                    <div class="service-card-footer">
+                        <button class="service-action-btn">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            Edit Service
+                        </button>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
         </div>
     `;
 }
@@ -1383,7 +1749,6 @@ function showAdministrationPage() {
         <div class="tabs">
             <div class="tab active" onclick="showAdminTab('users')">User Management</div>
             <div class="tab" onclick="showAdminTab('templates')">Template Management</div>
-            <div class="tab" onclick="showAdminTab('logs')">System Logs</div>
         </div>
         
         <div id="adminTabContent">
@@ -1396,11 +1761,7 @@ function showAdminTab(tab) {
   // Update active tab
   document.querySelectorAll('.tabs .tab').forEach((el, i) => {
     el.classList.remove('active');
-    if (
-      (tab === 'users' && i === 0) ||
-      (tab === 'templates' && i === 1) ||
-      (tab === 'logs' && i === 2)
-    ) {
+    if ((tab === 'users' && i === 0) || (tab === 'templates' && i === 1)) {
       el.classList.add('active');
     }
   });
@@ -1408,12 +1769,12 @@ function showAdminTab(tab) {
   const content = document.getElementById('adminTabContent');
   if (tab === 'users') content.innerHTML = renderUsersTab();
   else if (tab === 'templates') content.innerHTML = renderTemplatesTab();
-  else content.innerHTML = renderLogsTab();
 }
 
 function renderUsersTab() {
   return `
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="p-4 flex justify-end">
                 <button class="btn-blue">
                     <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
@@ -1451,12 +1812,82 @@ function renderUsersTab() {
                 </tbody>
             </table>
         </div>
+        
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view">
+            <div class="mb-4">
+                <button class="btn-blue" style="width: 100%;">
+                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    Add New User
+                </button>
+            </div>
+            ${mockUsers
+              .map(
+                (user) => `
+                <div class="user-card">
+                    <div class="user-card-header">
+                        <div class="user-card-main">
+                            <div class="user-avatar">
+                                ${user.name
+                                  .split(' ')
+                                  .map((n) => n[0])
+                                  .slice(0, 2)
+                                  .join('')}
+                            </div>
+                            <div class="user-card-info">
+                                <div class="user-card-name">${user.name}</div>
+                                <div class="user-card-email">${user.email}</div>
+                            </div>
+                        </div>
+                        <span class="status-chip ${getStatusClass(
+                          user.status
+                        )}">${user.status}</span>
+                    </div>
+                    <div class="user-card-body">
+                        <div class="user-card-row">
+                            <div class="user-card-label">
+                                <svg class="info-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                Role
+                            </div>
+                            <div class="user-card-value">
+                                <span class="role-badge role-${user.role.toLowerCase()}">${
+                  user.role
+                }</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-card-footer">
+                        <button class="user-action-btn" onclick="alert('Edit user: ${
+                          user.name
+                        }')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            Edit
+                        </button>
+                        <button class="user-action-btn" onclick="alert('Reset password for: ${
+                          user.name
+                        }')">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                            </svg>
+                            Reset Password
+                        </button>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
+        </div>
     `;
 }
 
 function renderTemplatesTab() {
   return `
-        <div class="table-container">
+        <!-- Desktop Table View -->
+        <div class="table-container desktop-table-view">
             <div class="p-4 flex justify-end">
                 <button class="btn-blue">
                     <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
@@ -1491,85 +1922,224 @@ function renderTemplatesTab() {
                 </tbody>
             </table>
         </div>
-    `;
-}
 
-function renderLogsTab() {
-  return `
-        <div class="card">
-            <p>System Logs placeholder. This would show a filterable list of all important actions taken in the system.</p>
+        <!-- Mobile Card View -->
+        <div class="mobile-card-view" style="display: none;">
+            <div class="page-header-actions">
+                <button class="btn-blue btn-add-mobile">
+                    <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Upload Template
+                </button>
+            </div>
+
+            ${mockTemplates
+              .map(
+                (template) => `
+                <div class="template-card">
+                    <div class="template-card-header">
+                        <div class="template-card-main">
+                            <div class="template-icon">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="template-card-info">
+                                <div class="template-card-name">${template.name}</div>
+                                <div class="template-card-meta">
+                                    <span class="template-type-badge">${template.type}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="template-card-body">
+                        <div class="template-card-row">
+                            <div class="template-card-label">
+                                <svg class="contact-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Last Updated
+                            </div>
+                            <div class="template-card-value">${template.lastUpdated}</div>
+                        </div>
+                    </div>
+                    <div class="template-card-footer">
+                        <button class="template-action-btn">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Download
+                        </button>
+                        <button class="template-action-btn template-delete-btn">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `
+              )
+              .join('')}
         </div>
     `;
 }
 
 function showCandidateSelectionPage() {
+  currentCandidateIndex = 0; // Reset to first candidate
+  renderCandidateComparison();
+}
+
+function renderCandidateComparison() {
   const { requirements, candidates } = mockCandidateComparison;
   const criteria = Object.keys(requirements);
+  const totalCandidates = candidates.length;
+  const currentCandidate =
+    currentCandidateIndex >= 0 ? candidates[currentCandidateIndex] : null;
 
   const content = document.getElementById('pageContent');
   content.innerHTML = `
         <h1 class="page-title">Candidate Comparison</h1>
         <p class="text-gray mb-6">Our system has found the best matches for you. Please compare and select your preferred candidates for an interview.</p>
         
+        <!-- Mobile Pagination Controls -->
+        <div class="candidate-pagination-mobile">
+            <button 
+                class="btn-white pagination-btn" 
+                onclick="previousCandidate()" 
+                ${currentCandidateIndex === 0 ? 'disabled' : ''}
+            >
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Prev
+            </button>
+            <div class="pagination-info">
+                <span class="pagination-current">${
+                  currentCandidateIndex < 0
+                    ? 'Requirements'
+                    : currentCandidate.name
+                }</span>
+                <span class="pagination-count">${
+                  currentCandidateIndex + 1
+                } / ${totalCandidates}</span>
+            </div>
+            <button 
+                class="btn-white pagination-btn" 
+                onclick="nextCandidate()" 
+                ${
+                  currentCandidateIndex === totalCandidates - 1
+                    ? 'disabled'
+                    : ''
+                }
+            >
+                Next
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+        
         <div class="comparison-container">
             <table class="comparison-table">
                 <thead>
-                    <tr>
+                    <tr class="desktop-header">
                         <th>Criteria</th>
                         <th>Your Requirements</th>
                         ${candidates.map((c) => `<th>${c.name}</th>`).join('')}
                     </tr>
+                    <tr class="mobile-header">
+                        <th>Criteria (Requirement)</th>
+                        <th>${
+                          currentCandidateIndex < 0
+                            ? 'Your Info'
+                            : currentCandidate.name
+                        }</th>
+                    </tr>
                 </thead>
                 <tbody>
                     ${criteria
-                      .map(
-                        (key) => `
-                        <tr>
-                            <td>${key}</td>
-                            <td>${requirements[key]}</td>
-                            ${candidates
-                              .map((c) => {
-                                const req = requirements[key];
-                                const val = c[key];
-                                let cellClass = '';
+                      .map((key) => {
+                        const req = requirements[key];
+                        const currentVal =
+                          currentCandidateIndex < 0
+                            ? req
+                            : currentCandidate[key];
+                        let cellClass = '';
 
-                                // Check for salary match
-                                if (key === 'Salary') {
-                                  const reqSalary = parseInt(
-                                    String(req).replace('~ ', '')
-                                  );
-                                  cellClass =
-                                    parseInt(val) <= reqSalary + 50
-                                      ? 'comparison-cell-match'
-                                      : 'comparison-cell-nomatch';
-                                }
-                                // Check for exact match
-                                else if (
-                                  req === val ||
-                                  String(req) === String(val)
-                                ) {
-                                  cellClass = 'comparison-cell-match';
-                                }
-                                // Display Childcare as text
-                                const displayVal =
-                                  key === 'Childcare' && val
-                                    ? 'Experienced'
-                                    : val;
+                        if (currentCandidateIndex >= 0) {
+                          // Check for salary match
+                          if (key === 'Salary') {
+                            const reqSalary = parseInt(
+                              String(req).replace('~ ', '')
+                            );
+                            cellClass =
+                              parseInt(currentVal) <= reqSalary + 50
+                                ? 'comparison-cell-match'
+                                : 'comparison-cell-nomatch';
+                          }
+                          // Check for exact match
+                          else if (
+                            req === currentVal ||
+                            String(req) === String(currentVal)
+                          ) {
+                            cellClass = 'comparison-cell-match';
+                          }
+                        }
 
-                                return `<td class="${cellClass}">${displayVal}</td>`;
-                              })
-                              .join('')}
-                        </tr>
-                    `
-                      )
+                        const displayVal =
+                          key === 'Childcare' && currentVal === true
+                            ? 'Experienced'
+                            : currentVal;
+
+                        return `
+                            <tr>
+                                <td class="desktop-only">${key}</td>
+                                <td class="mobile-only"><strong>${key}</strong> <span class="requirement-hint">(${req})</span></td>
+                                <td class="desktop-only">${req}</td>
+                                ${candidates
+                                  .map((c) => {
+                                    const val = c[key];
+                                    let desktopCellClass = '';
+
+                                    if (key === 'Salary') {
+                                      const reqSalary = parseInt(
+                                        String(req).replace('~ ', '')
+                                      );
+                                      desktopCellClass =
+                                        parseInt(val) <= reqSalary + 50
+                                          ? 'comparison-cell-match'
+                                          : 'comparison-cell-nomatch';
+                                    } else if (
+                                      req === val ||
+                                      String(req) === String(val)
+                                    ) {
+                                      desktopCellClass =
+                                        'comparison-cell-match';
+                                    }
+
+                                    const desktopDisplayVal =
+                                      key === 'Childcare' && val
+                                        ? 'Experienced'
+                                        : val;
+
+                                    return `<td class="desktop-only ${desktopCellClass}">${desktopDisplayVal}</td>`;
+                                  })
+                                  .join('')}
+                                <td class="mobile-only ${cellClass}">${displayVal}</td>
+                            </tr>
+                        `;
+                      })
                       .join('')}
-                    <tr>
-                        <td>Action</td>
-                        <td></td>
+                    <tr class="action-row">
+                        <td class="desktop-only">Action</td>
+                        <td class="mobile-only"><strong>Action</strong></td>
+                        <td class="desktop-only"></td>
                         ${candidates
                           .map(
                             (c) => `
-                            <td>
+                            <td class="desktop-only">
                                 <button class="btn-blue" onclick="selectCandidate('${
                                   c.name
                                 }')">
@@ -1579,11 +2149,59 @@ function showCandidateSelectionPage() {
                         `
                           )
                           .join('')}
+                        <td class="mobile-only">
+                            ${
+                              currentCandidateIndex >= 0
+                                ? `
+                                <button class="btn-blue w-full" onclick="selectCandidate('${
+                                  currentCandidate.name
+                                }')">
+                                    Select ${
+                                      currentCandidate.name.split(' ')[0]
+                                    }
+                                </button>
+                            `
+                                : '<span class="text-gray text-sm">→ Swipe to compare</span>'
+                            }
+                        </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+        
+        <!-- Mobile candidate indicator dots -->
+        <div class="candidate-dots-mobile">
+            ${candidates
+              .map(
+                (c, i) => `
+                <div class="dot ${
+                  currentCandidateIndex === i ? 'active' : ''
+                }" onclick="goToCandidate(${i})" title="${c.name}"></div>
+            `
+              )
+              .join('')}
+        </div>
     `;
+}
+
+function previousCandidate() {
+  if (currentCandidateIndex > 0) {
+    currentCandidateIndex--;
+    renderCandidateComparison();
+  }
+}
+
+function nextCandidate() {
+  const totalCandidates = mockCandidateComparison.candidates.length;
+  if (currentCandidateIndex < totalCandidates - 1) {
+    currentCandidateIndex++;
+    renderCandidateComparison();
+  }
+}
+
+function goToCandidate(index) {
+  currentCandidateIndex = index;
+  renderCandidateComparison();
 }
 
 function selectCandidate(name) {
